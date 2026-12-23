@@ -1,0 +1,11 @@
+# Visual Studio local state
+.vs/
+*.vcxproj.user
+*.aps
+
+# Build output
+/Source/build/
+/Source/3rdParty/DirectXTex/Bin/
+
+# ImGui window layout, generated at runtime
+/Game/imgui.ini
