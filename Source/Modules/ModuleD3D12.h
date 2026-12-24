@@ -29,11 +29,14 @@ private:
 
 	void enableDebugLayer();
 	bool createFactory();
+	bool createDevice();
 
 
 private:
 
 	HWND hWnd = nullptr;
 	ComPtr<IDXGIFactory6> factory;
+	ComPtr<IDXGIAdapter4> adapter;
+	ComPtr<ID3D12Device5> device;
 	
 };

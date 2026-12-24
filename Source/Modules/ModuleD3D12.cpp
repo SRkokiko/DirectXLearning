@@ -11,7 +11,7 @@ bool ModuleD3D12::init()
 	enableDebugLayer();
 #endif
 
-	return createFactory();
+	return createFactory() && createDevice();
 }
 
 void ModuleD3D12::update()
@@ -62,6 +62,30 @@ bool ModuleD3D12::createFactory() {
 		return false;
 	}
 
+
+	return true;
+}
+
+bool ModuleD3D12::createDevice() {
+
+	HRESULT hr = factory->EnumAdapterByGpuPreference(0, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&adapter));
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Adapter", hr);
+		return false;
+	}
+
+	hr = D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_12_0, IID_PPV_ARGS(&device));
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Device", hr);
+		return false;
+	}
+
+	DXGI_ADAPTER_DESC1 desc = {};
+	adapter->GetDesc1(&desc);
+
+	LOG("Device setup for GPU %ls", desc.Description);
 
 	return true;
 }
