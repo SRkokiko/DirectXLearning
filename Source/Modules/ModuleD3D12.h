@@ -3,6 +3,8 @@
 #include "Globals.h"
 #include "Module.h"
 
+#include <dxgi1_6.h>
+
 class ModuleD3D12 : public Module
 {
 public:
@@ -25,6 +27,13 @@ public:
 
 private:
 
-	HWND hWnd;
+	void enableDebugLayer();
+	bool createFactory();
+
+
+private:
+
+	HWND hWnd = nullptr;
+	ComPtr<IDXGIFactory6> factory;
 	
 };
