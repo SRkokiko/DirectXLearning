@@ -11,7 +11,7 @@ bool ModuleD3D12::init()
 	enableDebugLayer();
 #endif
 
-	return createFactory() && createDevice();
+	return createFactory() && createDevice() && createQueue();
 }
 
 void ModuleD3D12::update()
@@ -86,6 +86,24 @@ bool ModuleD3D12::createDevice() {
 	adapter->GetDesc1(&desc);
 
 	LOG("Device setup for GPU %ls", desc.Description);
+
+	return true;
+}
+
+bool ModuleD3D12::createQueue() {
+
+	D3D12_COMMAND_QUEUE_DESC desc = {};
+	desc.Type = D3D12_COMMAND_LIST_TYPE::D3D12_COMMAND_LIST_TYPE_DIRECT;
+	desc.Priority = D3D12_COMMAND_QUEUE_PRIORITY::D3D12_COMMAND_QUEUE_PRIORITY_NORMAL;
+	desc.Flags = D3D12_COMMAND_QUEUE_FLAGS::D3D12_COMMAND_QUEUE_FLAG_NONE;
+	desc.NodeMask = 0;
+
+	HRESULT hr = device->CreateCommandQueue(&desc, IID_PPV_ARGS(&queue));
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Queue", hr);
+		return false;
+	}
 
 	return true;
 }

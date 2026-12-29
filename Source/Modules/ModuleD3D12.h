@@ -30,6 +30,7 @@ private:
 	void enableDebugLayer();
 	bool createFactory();
 	bool createDevice();
+	bool createQueue();
 
 
 private:
@@ -38,5 +39,6 @@ private:
 	ComPtr<IDXGIFactory6> factory;
 	ComPtr<IDXGIAdapter4> adapter;
 	ComPtr<ID3D12Device5> device;
+	ComPtr<ID3D12CommandQueue> queue;
 	
 };
