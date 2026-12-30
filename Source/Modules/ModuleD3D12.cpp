@@ -11,7 +11,7 @@ bool ModuleD3D12::init()
 	enableDebugLayer();
 #endif
 
-	return createFactory() && createDevice() && createQueue();
+	return createFactory() && createDevice() && createCommandQueue() && createCommandAllocator() && createCommandList();
 }
 
 void ModuleD3D12::update()
@@ -90,7 +90,7 @@ bool ModuleD3D12::createDevice() {
 	return true;
 }
 
-bool ModuleD3D12::createQueue() {
+bool ModuleD3D12::createCommandQueue() {
 
 	D3D12_COMMAND_QUEUE_DESC desc = {};
 	desc.Type = D3D12_COMMAND_LIST_TYPE::D3D12_COMMAND_LIST_TYPE_DIRECT;
@@ -98,10 +98,37 @@ bool ModuleD3D12::createQueue() {
 	desc.Flags = D3D12_COMMAND_QUEUE_FLAGS::D3D12_COMMAND_QUEUE_FLAG_NONE;
 	desc.NodeMask = 0;
 
-	HRESULT hr = device->CreateCommandQueue(&desc, IID_PPV_ARGS(&queue));
+	HRESULT hr = device->CreateCommandQueue(&desc, IID_PPV_ARGS(&commandQueue));
 	if (FAILED(hr))
 	{
-		LOG("Loading %s failed: 0x%08X", "Queue", hr);
+		LOG("Loading %s failed: 0x%08X", "Command queue", hr);
+		return false;
+	}
+
+	return true;
+}
+
+bool ModuleD3D12::createCommandAllocator() {
+
+	HRESULT hr = device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE::D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator));
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Command allocator", hr);
+		return false;
+	}
+
+	return true;
+}
+
+bool ModuleD3D12::createCommandList() {
+
+	HRESULT hr = device->CreateCommandList1(0, 
+		D3D12_COMMAND_LIST_TYPE::D3D12_COMMAND_LIST_TYPE_DIRECT,
+		D3D12_COMMAND_LIST_FLAGS::D3D12_COMMAND_LIST_FLAG_NONE,
+		IID_PPV_ARGS(&commandList));
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Command list", hr);
 		return false;
 	}
 
