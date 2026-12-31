@@ -36,6 +36,9 @@ private:
 	bool createCommandList();
 
 	bool createSwapChain();
+	bool createRtvHeap();
+
+	bool createRenderTargetViews();
 
 
 private:
@@ -50,5 +53,9 @@ private:
 	ComPtr<ID3D12GraphicsCommandList> commandList;
 
 	ComPtr<IDXGISwapChain4> swapChain;
+	ComPtr<ID3D12DescriptorHeap> rtvHeap;
+
+	ComPtr<ID3D12Resource> buffers[FRAMES_IN_FLIGHT];
+	UINT rtvDescriptorSize = 0;
 
 };

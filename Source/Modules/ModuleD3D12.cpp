@@ -12,7 +12,8 @@ bool ModuleD3D12::init()
 #endif
 
 	return createFactory() && createDevice() && createCommandQueue() 
-		&& createCommandAllocator() && createCommandList() && createSwapChain();
+		&& createCommandAllocator() && createCommandList() && createSwapChain()
+		&& createRtvHeap() && createRenderTargetViews();
 }
 
 void ModuleD3D12::update()
@@ -174,6 +175,45 @@ bool ModuleD3D12::createSwapChain() {
 	{
 		LOG("Loading %s failed: 0x%08X", "Swap chain 4", hr);
 		return false;
+	}
+
+	return true;
+}
+
+bool ModuleD3D12::createRtvHeap() {
+
+	D3D12_DESCRIPTOR_HEAP_DESC rtvDescriptorHeapDesc = {};
+	rtvDescriptorHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+	rtvDescriptorHeapDesc.NumDescriptors = FRAMES_IN_FLIGHT;
+	rtvDescriptorHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+	rtvDescriptorHeapDesc.NodeMask = 0;
+
+	HRESULT hr = device->CreateDescriptorHeap(&rtvDescriptorHeapDesc, IID_PPV_ARGS(&rtvHeap));
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Descriptor heap", hr);
+		return false;
+	}
+
+	rtvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+
+	return true;
+}
+
+bool ModuleD3D12::createRenderTargetViews() {
+
+	D3D12_CPU_DESCRIPTOR_HANDLE cpuDescriptorHandle = rtvHeap->GetCPUDescriptorHandleForHeapStart();
+
+	for (unsigned int i = 0; i < FRAMES_IN_FLIGHT; i++) {
+		HRESULT hr = swapChain->GetBuffer(i, IID_PPV_ARGS(&buffers[i]));
+		if (FAILED(hr))
+		{
+			LOG("Loading %s failed: 0x%08X", "Buffer", hr);
+			return false;
+		}
+
+		device->CreateRenderTargetView(buffers[i].Get(), nullptr, cpuDescriptorHandle);
+		cpuDescriptorHandle.ptr += rtvDescriptorSize;
 	}
 
 	return true;
