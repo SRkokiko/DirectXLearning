@@ -35,6 +35,8 @@ private:
 	bool createCommandAllocator();
 	bool createCommandList();
 
+	bool createSwapChain();
+
 
 private:
 
@@ -46,5 +48,7 @@ private:
 	ComPtr<ID3D12CommandQueue> commandQueue;
 	ComPtr<ID3D12CommandAllocator> commandAllocator;
 	ComPtr<ID3D12GraphicsCommandList> commandList;
-	
+
+	ComPtr<IDXGISwapChain4> swapChain;
+
 };

@@ -11,7 +11,8 @@ bool ModuleD3D12::init()
 	enableDebugLayer();
 #endif
 
-	return createFactory() && createDevice() && createCommandQueue() && createCommandAllocator() && createCommandList();
+	return createFactory() && createDevice() && createCommandQueue() 
+		&& createCommandAllocator() && createCommandList() && createSwapChain();
 }
 
 void ModuleD3D12::update()
@@ -129,6 +130,49 @@ bool ModuleD3D12::createCommandList() {
 	if (FAILED(hr))
 	{
 		LOG("Loading %s failed: 0x%08X", "Command list", hr);
+		return false;
+	}
+
+	return true;
+}
+
+bool ModuleD3D12::createSwapChain() {
+	assert(hWnd);
+
+	RECT rect = {};
+	if (!GetClientRect(hWnd, &rect)) {
+		LOG("Could not get window sizes");
+		return false;
+	}
+
+	long windowWidth = rect.right - rect.left;
+	long windowHeight = rect.bottom - rect.top;
+
+	DXGI_SWAP_CHAIN_DESC1 swapChainDesc = {};
+	swapChainDesc.Width = static_cast<UINT>(windowWidth);
+	swapChainDesc.Height = static_cast<UINT>(windowHeight);
+	swapChainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	swapChainDesc.Stereo = FALSE; 
+	swapChainDesc.SampleDesc = { 1, 0 }; 
+	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; 
+	swapChainDesc.BufferCount = FRAMES_IN_FLIGHT;
+	swapChainDesc.Scaling = DXGI_SCALING_STRETCH; 
+	swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD; 
+	swapChainDesc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED; 
+	swapChainDesc.Flags = 0; 
+
+	ComPtr<IDXGISwapChain1> swapChain1;
+	HRESULT hr = factory->CreateSwapChainForHwnd(commandQueue.Get(), hWnd, &swapChainDesc, nullptr, nullptr, &swapChain1);
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Swap chain 1", hr);
+		return false;
+	}
+
+	hr = swapChain1.As(&swapChain);
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Swap chain 4", hr);
 		return false;
 	}
 
