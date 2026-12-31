@@ -41,6 +41,7 @@ private:
 
 	bool createFence();
 
+	void waitForGPU();
 
 private:
 

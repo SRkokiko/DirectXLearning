@@ -34,9 +34,16 @@ void ModuleD3D12::render()
 
 bool ModuleD3D12::cleanUp()
 {
-	if (eventHandle) 
+	if (commandQueue && fence) {
+		HRESULT hr = commandQueue->Signal(fence.Get(), ++fenceSignal);
+		if (SUCCEEDED(hr))
+			waitForGPU();
+	}
+
+	if (eventHandle) {
 		CloseHandle(eventHandle);
-	eventHandle = nullptr;
+		eventHandle = nullptr;
+	}
 
 	return true;
 }
@@ -233,7 +240,7 @@ bool ModuleD3D12::createFence() {
 		return false;
 	}
 
-	eventHandle = CreateEvent(nullptr, false, false, nullptr);
+	eventHandle = CreateEvent(nullptr, FALSE, FALSE, nullptr);
 	if (!eventHandle)
 	{
 		LOG("Setting up %s failed: %lu", "Event", GetLastError());
@@ -241,4 +248,15 @@ bool ModuleD3D12::createFence() {
 	}
 
 	return true;
+}
+
+void ModuleD3D12::waitForGPU() {
+	UINT64 completedValue = fence->GetCompletedValue();
+	if (completedValue < fenceSignal) {
+		HRESULT hr = fence->SetEventOnCompletion(fenceSignal, eventHandle);
+		if (SUCCEEDED(hr))
+			WaitForSingleObject(eventHandle, INFINITE);
+		else
+			LOG("Setting up event for fence failed");
+	}
 }
