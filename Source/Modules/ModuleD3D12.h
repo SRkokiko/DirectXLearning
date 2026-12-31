@@ -37,8 +37,9 @@ private:
 
 	bool createSwapChain();
 	bool createRtvHeap();
-
 	bool createRenderTargetViews();
+
+	bool createFence();
 
 
 private:
@@ -57,5 +58,9 @@ private:
 
 	ComPtr<ID3D12Resource> buffers[FRAMES_IN_FLIGHT];
 	UINT rtvDescriptorSize = 0;
+
+	ComPtr<ID3D12Fence> fence;
+	UINT64 fenceSignal = 0;
+	HANDLE eventHandle = nullptr;
 
 };

@@ -13,7 +13,7 @@ bool ModuleD3D12::init()
 
 	return createFactory() && createDevice() && createCommandQueue() 
 		&& createCommandAllocator() && createCommandList() && createSwapChain()
-		&& createRtvHeap() && createRenderTargetViews();
+		&& createRtvHeap() && createRenderTargetViews() && createFence();
 }
 
 void ModuleD3D12::update()
@@ -34,6 +34,10 @@ void ModuleD3D12::render()
 
 bool ModuleD3D12::cleanUp()
 {
+	if (eventHandle) 
+		CloseHandle(eventHandle);
+	eventHandle = nullptr;
+
 	return true;
 }
 
@@ -214,6 +218,26 @@ bool ModuleD3D12::createRenderTargetViews() {
 
 		device->CreateRenderTargetView(buffers[i].Get(), nullptr, cpuDescriptorHandle);
 		cpuDescriptorHandle.ptr += rtvDescriptorSize;
+	}
+
+	return true;
+}
+
+bool ModuleD3D12::createFence() {
+
+	fenceSignal = 0;
+	HRESULT hr = device->CreateFence(fenceSignal, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
+	if (FAILED(hr))
+	{
+		LOG("Loading %s failed: 0x%08X", "Fence", hr);
+		return false;
+	}
+
+	eventHandle = CreateEvent(nullptr, false, false, nullptr);
+	if (!eventHandle)
+	{
+		LOG("Setting up %s failed: %lu", "Event", GetLastError());
+		return false;
 	}
 
 	return true;
