@@ -10,10 +10,10 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(std::make_unique<ModuleInput>((HWND)hWnd));
 
     auto moduleD3D12Owned = std::make_unique<ModuleD3D12>((HWND)hWnd);
-    ModuleD3D12& moduleD3D12 = *moduleD3D12Owned;
+    moduleD3D12 = moduleD3D12Owned.get();
 
     modules.push_back(std::move(moduleD3D12Owned));
-    modules.push_back(std::make_unique<Exercise1>(moduleD3D12));
+    modules.push_back(std::make_unique<Exercise1>(*moduleD3D12));
 }
 
 Application::~Application()
@@ -76,4 +76,10 @@ bool Application::cleanUp()
 		ret = (*it)->cleanUp();
 
 	return ret;
+}
+
+void Application::resize(UINT width, UINT height) {
+    if (moduleD3D12) {
+        moduleD3D12->resize(width, height);
+    }
 }

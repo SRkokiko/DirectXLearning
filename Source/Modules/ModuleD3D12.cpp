@@ -325,3 +325,7 @@ void ModuleD3D12::flush() {
 		}
 	}
 }
+
+void ModuleD3D12::resize(UINT width, UINT height) {
+	LOG("Width: %u, Height: %u", width, height);
+}

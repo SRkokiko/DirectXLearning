@@ -25,6 +25,8 @@ public:
 
 	bool cleanUp() override;
 
+	void resize(UINT width, UINT height);
+
 	ID3D12GraphicsCommandList* getCommandList() const {
 		return commandList.Get();
 	}
@@ -48,6 +50,7 @@ private:
 	bool createFence();
 
 	void waitForGPU(UINT64 fenceValue);
+
 	void flush();
 
 private:

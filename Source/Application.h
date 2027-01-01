@@ -7,6 +7,7 @@
 #include <chrono>
 
 class Module;
+class ModuleD3D12;
 
 class Application
 {
@@ -18,6 +19,7 @@ public:
 	bool         init();
 	void         update();
 	bool         cleanUp();
+    void resize(UINT width, UINT height);
 
     
     float                       getFPS() const { return 1000.0f * float(MAX_FPS_TICKS) / tickSum; }
@@ -41,6 +43,7 @@ private:
     bool      paused = false;
 
 private:
+    ModuleD3D12* moduleD3D12 = nullptr;
 
 };
 
