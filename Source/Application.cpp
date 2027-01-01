@@ -2,12 +2,15 @@
 #include "Application.h"
 #include "ModuleInput.h"
 #include "Modules/ModuleD3D12.h"
+#include "Exercises/Exercise1.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
     modules.push_back(new ModuleInput((HWND)hWnd));
-    modules.push_back(new ModuleD3D12((HWND)hWnd));
+    ModuleD3D12* moduleD3D12 = new ModuleD3D12((HWND)hWnd); // make a unique ptr here!?
+    modules.push_back(moduleD3D12);
+    modules.push_back(new Exercise1(*moduleD3D12));
 }
 
 Application::~Application()

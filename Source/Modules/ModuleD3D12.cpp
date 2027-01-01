@@ -36,10 +36,19 @@ void ModuleD3D12::preRender()
 		LOG("Could not reset command list: 0x%08X", hr);
 		return;
 	}
+
+	UINT32 currentBuffer = swapChain->GetCurrentBackBufferIndex();
+	CD3DX12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(buffers[currentBuffer].Get(), D3D12_RESOURCE_STATES::D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATES::D3D12_RESOURCE_STATE_RENDER_TARGET);
+	commandList->ResourceBarrier(1, &barrier);
+
 }
 
 void ModuleD3D12::postRender()
 {
+	UINT32 currentBuffer = swapChain->GetCurrentBackBufferIndex();
+	CD3DX12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(buffers[currentBuffer].Get(), D3D12_RESOURCE_STATES::D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATES::D3D12_RESOURCE_STATE_PRESENT);
+	commandList->ResourceBarrier(1, &barrier);
+
 	HRESULT hr = commandList->Close();
 	if (FAILED(hr))
 	{
@@ -291,6 +300,6 @@ void ModuleD3D12::waitForGPU() {
 		if (SUCCEEDED(hr))
 			WaitForSingleObject(eventHandle, INFINITE);
 		else
-			LOG("Setting up event for fence failed");
+			LOG("Setting up event for fence failed: 0x%08X", hr);
 	}
 }

@@ -25,6 +25,10 @@ public:
 
 	bool cleanUp() override;
 
+	ID3D12GraphicsCommandList* getCommandList() {
+		return commandList.Get();
+	}
+
 private:
 
 	void enableDebugLayer();

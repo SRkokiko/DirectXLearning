@@ -22,6 +22,9 @@
     <ClCompile Include="Modules\ModuleD3D12.cpp">
       <Filter>Modules</Filter>
     </ClCompile>
+    <ClCompile Include="Exercises\Exercise1.cpp">
+      <Filter>Exercises</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-1.89.8\backends\imgui_impl_win32.h" />
@@ -50,6 +53,9 @@
     <ClInclude Include="Modules\ModuleD3D12.h">
       <Filter>Modules</Filter>
     </ClInclude>
+    <ClInclude Include="Exercises\Exercise1.h">
+      <Filter>Exercises</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />
@@ -64,6 +70,9 @@
   <ItemGroup>
     <Filter Include="Modules">
       <UniqueIdentifier>{53073621-eee9-4b67-9e48-84cb71b22097}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Exercises">
+      <UniqueIdentifier>{96e9e1b7-cd5a-4b99-87b6-5e556ffc1aae}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
