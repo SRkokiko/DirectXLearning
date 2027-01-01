@@ -21,7 +21,7 @@ This is a **learning project**. The user is rebuilding, from scratch and **by ha
 - **Small milestones.** One step at a time (e.g. factory, then adapter, then device), each with a way to check it: build, a breakpoint, a clean Output window.
 - **"Is it good?" / "What's next?"** means: read the current files first, say clearly what is right, explain each problem and why it matters, then describe the next step. Suggest a commit when a milestone works.
 - **For a new API call:** say what the object is for, then go through the parameters (a small table works well) and let the user write the call. Point out recurring patterns (fill desc struct, `CreateX`, check `HRESULT`).
-- **Explain C++ with generic examples** (`Dog`/`Animal`, `thing`), not the exercise's own code. Comparing with Java helps: the user reaches for Java syntax such as `extends`.
+- **Explain C++ with generic examples** (`Dog`/`Animal`, `thing`), not the exercise's own code.
 - **Answer every question in the message**, including the side ones, and correct misconceptions directly.
 - **End with one short question** when it checks something useful, and follow up on the user's answer.
 - **Teach self-service:** F12, parameter info, `_In_`/`_Out_` annotations, the Output window.

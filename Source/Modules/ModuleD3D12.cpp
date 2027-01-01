@@ -22,10 +22,44 @@ void ModuleD3D12::update()
 
 void ModuleD3D12::preRender()
 {
+	waitForGPU();
+	HRESULT hr = commandAllocator->Reset();
+	if (FAILED(hr))
+	{
+		LOG("Could not reset command allocator: 0x%08X", hr);
+		return;
+	}
+
+	hr = commandList->Reset(commandAllocator.Get(), nullptr);
+	if (FAILED(hr))
+	{
+		LOG("Could not reset command list: 0x%08X", hr);
+		return;
+	}
 }
 
 void ModuleD3D12::postRender()
 {
+	HRESULT hr = commandList->Close();
+	if (FAILED(hr))
+	{
+		LOG("Record error on command list: 0x%08X", hr);
+		return;
+	}
+
+	ID3D12CommandList* commandListArray[] = { commandList.Get() };
+	commandQueue->ExecuteCommandLists(1, commandListArray);
+	hr = swapChain->Present(1, 0);
+	if (FAILED(hr))
+	{
+		LOG("Could not swap buffers: 0x%08X", hr);
+	}
+
+	hr = commandQueue->Signal(fence.Get(), ++fenceSignal);
+	if (FAILED(hr))
+	{
+		LOG("Could not signal fence: 0x%08X", hr);
+	}
 }
 
 void ModuleD3D12::render()
