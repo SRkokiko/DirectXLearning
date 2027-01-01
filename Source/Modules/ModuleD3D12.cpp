@@ -327,5 +327,39 @@ void ModuleD3D12::flush() {
 }
 
 void ModuleD3D12::resize(UINT width, UINT height) {
-	LOG("Width: %u, Height: %u", width, height);
+	if (width == 0 || height == 0) 
+		return;
+
+	if (!swapChain)
+		return;
+
+	DXGI_SWAP_CHAIN_DESC1 desc = {};
+	HRESULT hr = swapChain->GetDesc1(&desc);
+	if (SUCCEEDED(hr))
+	{
+		if (width == desc.Width && height == desc.Height) {
+			return;
+		}
+	}
+	else {
+		LOG("Could not recover current windows sizes: 0x%08X", hr);
+	}
+	
+
+	flush();
+
+	for (unsigned int i = 0; i < FRAMES_IN_FLIGHT; i++) {
+		buffers[i].Reset();
+	}
+
+	hr = swapChain->ResizeBuffers(FRAMES_IN_FLIGHT, width, height, DXGI_FORMAT_UNKNOWN, 0);
+	if (FAILED(hr))
+	{
+		LOG("Could not resize buffers: 0x%08X", hr);
+	}
+
+	if (!createRenderTargetViews()) {
+		LOG("Rtv views recreation failed");
+	}
+
 }
