@@ -25,9 +25,11 @@ public:
 
 	bool cleanUp() override;
 
-	ID3D12GraphicsCommandList* getCommandList() {
+	ID3D12GraphicsCommandList* getCommandList() const {
 		return commandList.Get();
 	}
+
+	D3D12_CPU_DESCRIPTOR_HANDLE getCurrentRtvHandle() const;
 
 private:
 

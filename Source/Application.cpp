@@ -8,7 +8,7 @@
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
     modules.push_back(new ModuleInput((HWND)hWnd));
-    ModuleD3D12* moduleD3D12 = new ModuleD3D12((HWND)hWnd); // make a unique ptr here!?
+    ModuleD3D12* moduleD3D12 = new ModuleD3D12((HWND)hWnd); // make a unique ptr here and modules a vector of uniqueptr!
     modules.push_back(moduleD3D12);
     modules.push_back(new Exercise1(*moduleD3D12));
 }
