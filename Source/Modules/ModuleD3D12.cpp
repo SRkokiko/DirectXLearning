@@ -12,7 +12,7 @@ bool ModuleD3D12::init()
 #endif
 
 	return createFactory() && createDevice() && createCommandQueue() 
-		&& createCommandAllocator() && createCommandList() && createSwapChain()
+		&& createCommandAllocators() && createCommandList() && createSwapChain()
 		&& createRtvHeap() && createRenderTargetViews() && createFence();
 }
 
@@ -22,22 +22,25 @@ void ModuleD3D12::update()
 
 void ModuleD3D12::preRender()
 {
-	waitForGPU();
-	HRESULT hr = commandAllocator->Reset();
+	UINT32 currentBuffer = swapChain->GetCurrentBackBufferIndex();
+
+	waitForGPU(fenceSignals[currentBuffer]);
+
+
+	HRESULT hr = commandAllocators[currentBuffer]->Reset();
 	if (FAILED(hr))
 	{
 		LOG("Could not reset command allocator: 0x%08X", hr);
 		return;
 	}
 
-	hr = commandList->Reset(commandAllocator.Get(), nullptr);
+	hr = commandList->Reset(commandAllocators[currentBuffer].Get(), nullptr);
 	if (FAILED(hr))
 	{
 		LOG("Could not reset command list: 0x%08X", hr);
 		return;
 	}
 
-	UINT32 currentBuffer = swapChain->GetCurrentBackBufferIndex();
 	CD3DX12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(buffers[currentBuffer].Get(), D3D12_RESOURCE_STATES::D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATES::D3D12_RESOURCE_STATE_RENDER_TARGET);
 	commandList->ResourceBarrier(1, &barrier);
 
@@ -64,7 +67,8 @@ void ModuleD3D12::postRender()
 		LOG("Could not swap buffers: 0x%08X", hr);
 	}
 
-	hr = commandQueue->Signal(fence.Get(), ++fenceSignal);
+	hr = commandQueue->Signal(fence.Get(), ++lastSignaledValue);
+	fenceSignals[currentBuffer] = lastSignaledValue;
 	if (FAILED(hr))
 	{
 		LOG("Could not signal fence: 0x%08X", hr);
@@ -78,9 +82,10 @@ void ModuleD3D12::render()
 bool ModuleD3D12::cleanUp()
 {
 	if (commandQueue && fence) {
-		HRESULT hr = commandQueue->Signal(fence.Get(), ++fenceSignal);
-		if (SUCCEEDED(hr))
-			waitForGPU();
+		HRESULT hr = commandQueue->Signal(fence.Get(), ++lastSignaledValue);
+		if (SUCCEEDED(hr)) {
+			waitForGPU(lastSignaledValue);
+		}
 	}
 
 	if (eventHandle) {
@@ -172,13 +177,15 @@ bool ModuleD3D12::createCommandQueue() {
 	return true;
 }
 
-bool ModuleD3D12::createCommandAllocator() {
+bool ModuleD3D12::createCommandAllocators() {
 
-	HRESULT hr = device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE::D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator));
-	if (FAILED(hr))
-	{
-		LOG("Loading %s failed: 0x%08X", "Command allocator", hr);
-		return false;
+	for (unsigned int i = 0; i < FRAMES_IN_FLIGHT; i++) {
+		HRESULT hr = device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE::D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocators[i]));
+		if (FAILED(hr))
+		{
+			LOG("Loading %s failed: 0x%08X", "Command allocator", hr);
+			return false;
+		}
 	}
 
 	return true;
@@ -283,8 +290,7 @@ bool ModuleD3D12::createRenderTargetViews() {
 
 bool ModuleD3D12::createFence() {
 
-	fenceSignal = 0;
-	HRESULT hr = device->CreateFence(fenceSignal, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
+	HRESULT hr = device->CreateFence(lastSignaledValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
 	if (FAILED(hr))
 	{
 		LOG("Loading %s failed: 0x%08X", "Fence", hr);
@@ -297,14 +303,14 @@ bool ModuleD3D12::createFence() {
 		LOG("Setting up %s failed: %lu", "Event", GetLastError());
 		return false;
 	}
-
+	
 	return true;
 }
 
-void ModuleD3D12::waitForGPU() {
+void ModuleD3D12::waitForGPU(UINT64 fenceValue) {
 	UINT64 completedValue = fence->GetCompletedValue();
-	if (completedValue < fenceSignal) {
-		HRESULT hr = fence->SetEventOnCompletion(fenceSignal, eventHandle);
+	if (completedValue < fenceValue) {
+		HRESULT hr = fence->SetEventOnCompletion(fenceValue, eventHandle);
 		if (SUCCEEDED(hr))
 			WaitForSingleObject(eventHandle, INFINITE);
 		else

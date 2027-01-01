@@ -38,7 +38,7 @@ private:
 	bool createDevice();
 
 	bool createCommandQueue();
-	bool createCommandAllocator();
+	bool createCommandAllocators();
 	bool createCommandList();
 
 	bool createSwapChain();
@@ -47,7 +47,7 @@ private:
 
 	bool createFence();
 
-	void waitForGPU();
+	void waitForGPU(UINT64 fenceValue);
 
 private:
 
@@ -57,7 +57,7 @@ private:
 	ComPtr<ID3D12Device5> device;
 
 	ComPtr<ID3D12CommandQueue> commandQueue;
-	ComPtr<ID3D12CommandAllocator> commandAllocator;
+	ComPtr<ID3D12CommandAllocator> commandAllocators[FRAMES_IN_FLIGHT];
 	ComPtr<ID3D12GraphicsCommandList> commandList;
 
 	ComPtr<IDXGISwapChain4> swapChain;
@@ -67,7 +67,8 @@ private:
 	UINT rtvDescriptorSize = 0;
 
 	ComPtr<ID3D12Fence> fence;
-	UINT64 fenceSignal = 0;
+	UINT64 lastSignaledValue = 0;
+	UINT64 fenceSignals[FRAMES_IN_FLIGHT] = {};
 	HANDLE eventHandle = nullptr;
 
 };
