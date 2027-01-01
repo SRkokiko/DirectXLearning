@@ -94,9 +94,7 @@ bool ModuleD3D12::cleanUp()
 D3D12_CPU_DESCRIPTOR_HANDLE ModuleD3D12::getCurrentRtvHandle() const {
 
 	UINT32 currentBuffer = swapChain->GetCurrentBackBufferIndex();
-	D3D12_CPU_DESCRIPTOR_HANDLE cpuDescriptorHandle = rtvHeap->GetCPUDescriptorHandleForHeapStart();
-
-	cpuDescriptorHandle.ptr += rtvDescriptorSize*currentBuffer; // Better use CD3DX12_CPU_DESCRIPTOR_HANDLE btw
+	CD3DX12_CPU_DESCRIPTOR_HANDLE cpuDescriptorHandle(rtvHeap->GetCPUDescriptorHandleForHeapStart(), currentBuffer, rtvDescriptorSize);
 
 	return cpuDescriptorHandle;
 }

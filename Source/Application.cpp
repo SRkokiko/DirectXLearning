@@ -7,19 +7,22 @@
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
-    modules.push_back(new ModuleInput((HWND)hWnd));
-    ModuleD3D12* moduleD3D12 = new ModuleD3D12((HWND)hWnd); // make a unique ptr here and modules a vector of uniqueptr!
-    modules.push_back(moduleD3D12);
-    modules.push_back(new Exercise1(*moduleD3D12));
+    modules.push_back(std::make_unique<ModuleInput>((HWND)hWnd));
+
+    auto moduleD3D12Owned = std::make_unique<ModuleD3D12>((HWND)hWnd);
+    ModuleD3D12& moduleD3D12 = *moduleD3D12Owned;
+
+    modules.push_back(std::move(moduleD3D12Owned));
+    modules.push_back(std::make_unique<Exercise1>(moduleD3D12));
 }
 
 Application::~Application()
 {
     cleanUp();
 
-	for(auto it = modules.rbegin(); it != modules.rend(); ++it)
+	while (!modules.empty())
     {
-        delete *it;
+        modules.pop_back();
     }
 }
  

@@ -31,7 +31,7 @@ private:
     enum { MAX_FPS_TICKS = 30 };
     typedef std::array<uint64_t, MAX_FPS_TICKS> TickList;
 
-    std::vector<Module*> modules;
+    std::vector<std::unique_ptr<Module>> modules;
 
     uint64_t  lastMilis = 0;
     TickList  tickList = {};
