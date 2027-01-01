@@ -81,12 +81,7 @@ void ModuleD3D12::render()
 
 bool ModuleD3D12::cleanUp()
 {
-	if (commandQueue && fence) {
-		HRESULT hr = commandQueue->Signal(fence.Get(), ++lastSignaledValue);
-		if (SUCCEEDED(hr)) {
-			waitForGPU(lastSignaledValue);
-		}
-	}
+	flush();
 
 	if (eventHandle) {
 		CloseHandle(eventHandle);
@@ -315,5 +310,18 @@ void ModuleD3D12::waitForGPU(UINT64 fenceValue) {
 			WaitForSingleObject(eventHandle, INFINITE);
 		else
 			LOG("Setting up event for fence failed: 0x%08X", hr);
+	}
+}
+
+
+void ModuleD3D12::flush() {
+	if (commandQueue && fence) {
+		HRESULT hr = commandQueue->Signal(fence.Get(), ++lastSignaledValue);
+		if (SUCCEEDED(hr)) {
+			waitForGPU(lastSignaledValue);
+		}
+		else {
+			LOG("Could not signal fence: 0x%08X", hr);
+		}
 	}
 }

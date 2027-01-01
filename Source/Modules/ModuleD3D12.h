@@ -48,6 +48,7 @@ private:
 	bool createFence();
 
 	void waitForGPU(UINT64 fenceValue);
+	void flush();
 
 private:
 
