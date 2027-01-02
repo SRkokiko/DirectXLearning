@@ -25,10 +25,16 @@ public:
 
 	bool cleanUp() override;
 
+	void flush();
+
 	bool resize(UINT width, UINT height);
 
 	ID3D12GraphicsCommandList* getCommandList() const {
 		return commandList.Get();
+	}
+
+	ID3D12CommandQueue* getCommandQueue() const {
+		return commandQueue.Get();
 	}
 
 	ID3D12Device5* getDevice() const {
@@ -54,8 +60,6 @@ private:
 	bool createFence();
 
 	void waitForGPU(UINT64 fenceValue);
-
-	void flush();
 
 private:
 
