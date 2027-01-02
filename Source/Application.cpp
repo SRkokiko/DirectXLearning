@@ -78,8 +78,10 @@ bool Application::cleanUp()
 	return ret;
 }
 
-void Application::resize(UINT width, UINT height) {
+bool Application::resize(UINT width, UINT height) {
     if (moduleD3D12) {
-        moduleD3D12->resize(width, height);
-    }
+        return moduleD3D12->resize(width, height);
+    } 
+
+    return true;
 }

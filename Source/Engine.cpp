@@ -219,7 +219,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             }
             else {
                 app->setPaused(false);
-                app->resize(LOWORD(lParam), HIWORD(lParam));
+                if (!app->resize(LOWORD(lParam), HIWORD(lParam)))
+                    DestroyWindow(hWnd);
             }
         }
         break;

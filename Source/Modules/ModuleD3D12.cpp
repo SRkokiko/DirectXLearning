@@ -326,19 +326,19 @@ void ModuleD3D12::flush() {
 	}
 }
 
-void ModuleD3D12::resize(UINT width, UINT height) {
+bool ModuleD3D12::resize(UINT width, UINT height) {
 	if (width == 0 || height == 0) 
-		return;
+		return true;
 
 	if (!swapChain)
-		return;
+		return true;
 
 	DXGI_SWAP_CHAIN_DESC1 desc = {};
 	HRESULT hr = swapChain->GetDesc1(&desc);
 	if (SUCCEEDED(hr))
 	{
 		if (width == desc.Width && height == desc.Height) {
-			return;
+			return true;
 		}
 	}
 	else {
@@ -356,10 +356,13 @@ void ModuleD3D12::resize(UINT width, UINT height) {
 	if (FAILED(hr))
 	{
 		LOG("Could not resize buffers: 0x%08X", hr);
+		return false;
 	}
 
 	if (!createRenderTargetViews()) {
 		LOG("Rtv views recreation failed");
+		return false;
 	}
 
+	return true;
 }

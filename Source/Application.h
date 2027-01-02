@@ -19,7 +19,7 @@ public:
 	bool         init();
 	void         update();
 	bool         cleanUp();
-    void resize(UINT width, UINT height);
+    bool resize(UINT width, UINT height);
 
     
     float                       getFPS() const { return 1000.0f * float(MAX_FPS_TICKS) / tickSum; }
