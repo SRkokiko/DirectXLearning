@@ -63,9 +63,35 @@ ComPtr<ID3D12Resource> ModuleResources::createDefaultBuffer(const void* data, UI
 		return nullptr;
 	}
 
-	// TODO
+	hr = commandAllocator->Reset();
+	if (FAILED(hr))
+	{
+		LOG("Could not reset command allocator: 0x%08X", hr);
+		return nullptr;
+	}
 
-	return nullptr;
+	hr = commandList->Reset(commandAllocator.Get(), nullptr);
+	if (FAILED(hr))
+	{
+		LOG("Could not reset command list: 0x%08X", hr);
+		return nullptr;
+	}
+
+	commandList->CopyResource(buffer.Get(), uploadBuffer.Get());
+
+	hr = commandList->Close();
+	if (FAILED(hr))
+	{
+		LOG("Record error on command list: 0x%08X", hr);
+		return nullptr;
+	}
+
+	ID3D12CommandList* commandListArray[] = { commandList.Get() };
+	moduleD3D12.getCommandQueue()->ExecuteCommandLists(1, commandListArray);
+
+	moduleD3D12.flush();
+
+	return buffer;
 }
 
 bool ModuleResources::createCommandAllocator() {
