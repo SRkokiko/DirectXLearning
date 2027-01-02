@@ -31,6 +31,10 @@ public:
 		return commandList.Get();
 	}
 
+	ID3D12Device5* getDevice() const {
+		return device.Get();
+	}
+
 	D3D12_CPU_DESCRIPTOR_HANDLE getCurrentRtvHandle() const;
 
 private:

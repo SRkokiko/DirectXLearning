@@ -68,9 +68,10 @@ void ModuleD3D12::postRender()
 	}
 
 	hr = commandQueue->Signal(fence.Get(), ++lastSignaledValue);
-	fenceSignals[currentBuffer] = lastSignaledValue;
-	if (FAILED(hr))
-	{
+	if (SUCCEEDED(hr)) {
+		fenceSignals[currentBuffer] = lastSignaledValue;
+	}
+	else {
 		LOG("Could not signal fence: 0x%08X", hr);
 	}
 }

@@ -2,6 +2,7 @@
 #include "Application.h"
 #include "ModuleInput.h"
 #include "Modules/ModuleD3D12.h"
+#include "Modules/ModuleResources.h"
 #include "Exercises/Exercise1.h"
 
 
@@ -13,6 +14,9 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     moduleD3D12 = moduleD3D12Owned.get();
 
     modules.push_back(std::move(moduleD3D12Owned));
+    modules.push_back(std::make_unique<ModuleResources>(*moduleD3D12));
+
+    // Exercises
     modules.push_back(std::make_unique<Exercise1>(*moduleD3D12));
 }
 
