@@ -19,6 +19,10 @@ bool Exercise2::init()
 	if (!buffer)
 		return false;
 
+	bufferView.BufferLocation = buffer->GetGPUVirtualAddress();
+	bufferView.SizeInBytes = static_cast<UINT>(sizeof(vertexArray));
+	bufferView.StrideInBytes = static_cast <UINT>(sizeof(Vertex));
+
 	return true; 
 }
 

@@ -32,4 +32,6 @@ private:
 	ModuleResources& moduleResources;
 
 	ComPtr<ID3D12Resource> buffer;
+	D3D12_VERTEX_BUFFER_VIEW bufferView = {};
+
 };
